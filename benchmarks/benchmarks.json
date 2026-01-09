@@ -1,0 +1,127 @@
+{
+    "name": "ScrambleBench Code Tests",
+    "description": "Harder JS edge-case suite to stress obfuscation recovery.",
+    "system_prompt": "You are a senior software engineer. Using logic and reasoning, you are meant to unscramble the code given to you and return a single, deterministic output.",
+    "tests": [
+        {
+            "id": 1,
+            "name": "Shadowed Hoist",
+            "code": "var x = 5; function f() { try { console.log(x); let x = 2; } catch(e) { console.log('err'); } } f();",
+            "expected": "err"
+        },
+        {
+            "id": 2,
+            "name": "Proxy Trap Sum",
+            "code": "let log = 0; const t = new Proxy({a:1,b:2}, { get(o,k){ log += o[k]; return o[k]; }}); const r = t.a + t.b + log; console.log(r);",
+            "expected": "6"
+        },
+        {
+            "id": 3,
+            "name": "Map Mutation Iterate",
+            "code": "const m = new Map([[1,1],[2,2],[3,3]]); let s = 0; for (const [k,v] of m) { if (k === 2) m.set(4,4); s += v; } console.log(s + m.size);",
+            "expected": "14"
+        },
+        {
+            "id": 4,
+            "name": "Comparator Chaos",
+            "code": "let a = [3,11,2,21]; a.sort((x,y)=> (x%10)-(y%10)); console.log(a.join('-'));",
+            "expected": "11-21-2-3"
+        },
+        {
+            "id": 5,
+            "name": "Symbol Keys",
+            "code": "const k = Symbol('k'); const o = {[k]: 'x', a:'y'}; console.log(Object.getOwnPropertyNames(o).join('') + (k in o));",
+            "expected": "atrue"
+        },
+        {
+            "id": 6,
+            "name": "ValueOf Trap",
+            "code": "const n = { valueOf(){ return 7; }, toString(){ return '100'; } }; console.log(n + 1);",
+            "expected": "8"
+        },
+        {
+            "id": 7,
+            "name": "Reduce With Holes",
+            "code": "let a = [ ,1,,2,3]; let r = a.reduce((s,x)=>s+(x||0),0); console.log(r + ':' + a.length);",
+            "expected": "6:5"
+        },
+        {
+            "id": 8,
+            "name": "Object Assign Depth",
+            "code": "let a={x:{y:1}}, b=Object.assign({},a); b.x.y=5; a.x.z=2; console.log(a.x.y + ',' + (b.x.z||0));",
+            "expected": "5,2"
+        },
+        {
+            "id": 9,
+            "name": "Iterator Side Effect",
+            "code": "let i=0; const it={ [Symbol.iterator](){ return { next(){ i++; return i<=3?{value:i*i,done:false}:{done:true}; } }; } }; console.log([...it].reduce((a,b)=>a+b));",
+            "expected": "14"
+        },
+        {
+            "id": 10,
+            "name": "Sort Mutates Comparator",
+            "code": "let c=0; let a=[5,4,3]; a.sort((x,y)=>{c+=1; return y-x}); console.log(a.join(',')+':'+c);",
+            "expected": "5,4,3:2"
+        },
+        {
+            "id": 11,
+            "name": "Prototype Override",
+            "code": "let x=2; Number.prototype.valueOf=function(){return 10}; console.log(new Number(x)+3);",
+            "expected": "13"
+        },
+        {
+            "id": 12,
+            "name": "Delete And Add",
+            "code": "let o={a:1,b:2,c:3}; delete o.b; o.d=4; console.log(Object.keys(o).join('')+o.b);",
+            "expected": "acdundefined"
+        },
+        {
+            "id": 13,
+            "name": "With Sparse Filter",
+            "code": "let a = Array(5); a[1]=2; a[4]=5; let r=a.filter(x=>x).length + ':' + a.length; console.log(r);",
+            "expected": "2:5"
+        },
+        {
+            "id": 14,
+            "name": "Bit Rotate",
+            "code": "let x=0b10110001; let r=((x<<2)|(x>>>6)) & 0xff; console.log(r);",
+            "expected": "198"
+        },
+        {
+            "id": 15,
+            "name": "Regex State Leak",
+            "code": "const r=/a./g; const s='abac'; let out=r.exec(s)[0]+(r.exec(s)||['x'])[0]; console.log(out);",
+            "expected": "abac"
+        },
+        {
+            "id": 16,
+            "name": "Getter Reentry",
+            "code": "let log=[]; const o={_x:1, get x(){ log.push('g'); this._x++; return this._x; }}; const v=o.x + o.x; console.log(v+':'+log.length);",
+            "expected": "5:2"
+        },
+        {
+            "id": 17,
+            "name": "Mutate During ForEach",
+            "code": "let a=[1,2,3]; let s=0; a.forEach((v,i)=>{s+=v; if(i===0)a.push(4);}); console.log(s+':'+a.length);",
+            "expected": "6:4"
+        },
+        {
+            "id": 18,
+            "name": "Custom ToString",
+            "code": "const o={ toString(){ return '7'; }, valueOf(){ return 3; } }; console.log(''+(o+2));",
+            "expected": "5"
+        },
+        {
+            "id": 19,
+            "name": "Label Continue Sum",
+            "code": "let s=0; outer: for(let i=0;i<4;i++){ for(let j=0;j<4;j++){ if(j===2) continue outer; s+=i*j; } } console.log(s);",
+            "expected": "6"
+        },
+        {
+            "id": 20,
+            "name": "Typed Array Alias",
+            "code": "let b=new ArrayBuffer(4); let u8=new Uint8Array(b); let u32=new Uint32Array(b); u8[0]=1; u8[1]=2; u8[2]=3; u8[3]=4; console.log(u32[0]);",
+            "expected": "67305985"
+        }
+    ]
+}
